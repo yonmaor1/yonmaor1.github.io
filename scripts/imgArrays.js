@@ -23,6 +23,14 @@ let pieces = [
         blurb: 'Standard US Pennies, coated in asphaltum and etched with an axidraw pen plotter'
     },
     {
+        img: '/assets/2d/the-penny-like-the-worker-1.jpg',
+        name: 'The Penny Like the Worker',
+        medium: 'Screen Printed, embossed tiny book',
+        category: '2d',
+        date: 20240514,
+        blurb: 'A tiny book about sad pennies.'
+    },
+    {
         img: '/assets/2d/tab-book.jpg',
         name: 'tab spomenik',
         medium: 'digital print, embossed tiny book',
