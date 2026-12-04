@@ -35,6 +35,7 @@ function initMobileMenu() {
         content.classList.add('hidden');
         setMobileDarkMode(true);
         setActive(landingButton);
+        set_hash(null);
     };
 
     const openPage = (btn) => {
@@ -57,6 +58,7 @@ function initMobileMenu() {
                 content.classList.remove('hidden');
                 setMobileDarkMode(false);
                 setActive(btn);
+                set_hash(btn.dataset.page);
                 landingButton.textContent = 'home'; // no longer the initial landing prompt
             })
             .catch(error => console.error('Error loading page:', error));
@@ -112,7 +114,13 @@ function initMobileMenu() {
     // long-press otherwise pops the browser context / callout menu
     menu.addEventListener('contextmenu', (event) => event.preventDefault());
 
-    showLanding();
+    // open the page named in the url, e.g. /#about
+    const openFromHash = () => {
+        const btn = buttons.find(b => b.dataset.page === corner_from_hash());
+        btn ? openPage(btn) : showLanding();
+    };
+    window.addEventListener('hashchange', openFromHash);
+    openFromHash();
 }
 
 function updateView() {

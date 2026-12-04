@@ -10,6 +10,26 @@ const pages = {
 
 const ids = Object.keys(pages).map(id => `desktop-${id}`);
 
+// url hashes for each corner, e.g. yonmaor.com/#about
+const routes = {
+    'about': 'top-left',
+    'art': 'top-right',
+    'teaching': 'bottom-left',
+    'projects': 'bottom-right'
+};
+
+function corner_from_hash() {
+    return routes[window.location.hash.slice(1)];
+}
+
+// keep the url in sync with the open corner (null clears the hash)
+function set_hash(corner) {
+    const name = Object.keys(routes).find(key => routes[key] === corner);
+    const hash = name ? `#${name}` : '';
+    if (window.location.hash === hash) return;
+    history.replaceState(null, '', hash || window.location.pathname + window.location.search);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
 
     // load content for each corner
@@ -67,6 +87,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const x = constrain(rect_initial_x + offset_x, 0, window.innerWidth - card.offsetWidth);
         const y = constrain(rect_initial_y + offset_y, 0, window.innerHeight - card.offsetHeight);
 
+        move_card(x, y);
+    }
+
+    function move_card(x, y) {
         card.style.left = `${x}px`;
         card.style.top = `${y}px`;
 
@@ -79,6 +103,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // send the card to a corner (or back to the center if none)
+    function place_card(corner) {
+        if (!corner) {
+            move_card((window.innerWidth - card.offsetWidth) / 2, (window.innerHeight - card.offsetHeight) / 2);
+            return;
+        }
+        const [vertical, horizontal] = corner.split('-');
+        const x = horizontal === 'left' ? 0 : window.innerWidth - card.offsetWidth;
+        const y = vertical === 'top' ? 0 : window.innerHeight - card.offsetHeight;
+        move_card(x, y);
+    }
+
     function on_mouse_up(event) { 
         document.removeEventListener('mousemove', on_mouse_move);
         document.removeEventListener('mouseup', on_mouse_up);
@@ -89,18 +125,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const threshold = 1; // Distance from corner to trigger navigation
 
+        let corner;
         if (x <= threshold && y <= threshold) {
-            load_content('desktop-top-left');
+            corner = 'top-left';
         } else if (x + card.offsetWidth >= window.innerWidth - threshold && y <= threshold) {
-            load_content('desktop-top-right');
+            corner = 'top-right';
         } else if (x <= threshold && y + card.offsetHeight>= window.innerHeight - threshold) {
-            load_content('desktop-bottom-left');
+            corner = 'bottom-left';
         } else if (x + card.offsetWidth >= window.innerWidth - threshold && y + card.offsetHeight >= window.innerHeight - threshold) {
-            load_content('desktop-bottom-right');
+            corner = 'bottom-right';
         } else {
             clear_content(ids);
+            set_hash(null);
             return false;
         }
+
+        load_content(`desktop-${corner}`);
+        set_hash(corner);
 
         user_figured_it_out = true;
         hide_flashing_hint()
@@ -108,6 +149,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     clear_content(ids);
+
+    // open the corner named in the url, e.g. /#about (mobile handles its own)
+    const is_mobile = window.matchMedia("(max-width: 768px)").matches;
+    if (!is_mobile && corner_from_hash()) {
+        place_card(corner_from_hash());
+    }
+    window.addEventListener('hashchange', () => {
+        if (!window.matchMedia("(max-width: 768px)").matches) place_card(corner_from_hash());
+    });
 
     setTimeout(() => {
         if (!user_figured_it_out) {
