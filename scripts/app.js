@@ -24,6 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (pages[id] == 'gallery') {
                     createGallery();
                     initGalleryToggle();
+                } else if (pages[id] == 'about') {
+                    setup_about_page();
                 }
             })
             .catch(error => console.error('Error fetching content:', error));
@@ -151,6 +153,60 @@ function hide_flashing_hint() {
     const hint = document.getElementById('nav-hint');
     hint.style.display = 'none';
     clearInterval(hint_interval);
+}
+
+// about page
+function show_repelling_tile(tile, tile_base) {
+    if (tile) {
+        tile.style.display = 'block';
+        const baseRect = tile_base.getBoundingClientRect();
+        console.log('baseRect:', baseRect);
+        tile.style.x = `${baseRect.x}px`;
+        tile.style.y = `${baseRect.y}px`;
+    }
+}
+
+function hide_repelling_tile(tile) {
+    if (tile) {
+        tile.style.display = 'none';
+    }
+}
+
+function repel_tile(tile, tile_base, mouseX, mouseY) {
+    if (tile) {
+        const tileRect = tile_base.getBoundingClientRect();
+        const tileCenterX = tileRect.left + tileRect.width / 2;
+        const tileCenterY = tileRect.top + tileRect.height / 2;
+
+        const dx = mouseX - tileCenterX;
+        const dy = mouseY - tileCenterY;
+        const distance = Math.hypot(dx, dy);
+
+        if (distance < 100) { // Adjust the threshold as needed
+            const force = (100 - distance) / 100;
+            const moveX = dx * force * 0.1;
+            const moveY = dy * force * 0.1;
+
+            tile.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        }
+    }
+}
+
+function setup_about_page() {
+    // setup repelling tiles
+    const tile_bases = document.getElementsByClassName('repelling-tile-base');
+    Array.from(tile_bases).forEach(tile_base => {
+        const targetId = tile_base.getAttribute('target');
+        const tile = document.getElementById(targetId);
+        console.log('tile_base:', tile_base, 'targetId:', targetId, 'tile:', tile);
+        if (tile) {
+            tile_base.addEventListener('mouseenter', () => show_repelling_tile(tile, tile_base));
+            tile.addEventListener('mouseleave', () => hide_repelling_tile(tile));
+            tile.addEventListener('mousemove', (event) => {
+                repel_tile(tile, tile_base, event.clientX, event.clientY);
+            });
+        }
+    });
 }
 
 // art page
